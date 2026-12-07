@@ -157,6 +157,7 @@ def main():
     ap.add_argument("--plan", required=True, help="choreography file with build(rects, Script, centre)")
     ap.add_argument("--url", default="http://localhost:9081/")
     ap.add_argument("--crf", type=int, default=16)
+    ap.add_argument("--preset", default="medium", help="x264 preset; medium keeps CRF 16 looking lossless but encodes far faster")
     ap.add_argument("--frames-every", type=int, default=0, help="only save every Nth frame as PNG (quick check)")
     ap.add_argument("--max-seconds", type=float, default=180)
     ap.add_argument("--log", default="", help="write per-frame state [rate, input, theta, slow, playing] as JSON (sound tracks)")
@@ -174,7 +175,7 @@ def main():
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         ff = subprocess.Popen([
             "ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "png", "-i", "-",
-            "-vf", "scale=1920:1080:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", str(args.crf),
+            "-vf", "scale=1920:1080:flags=lanczos", "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
             "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.2", "-r", str(FPS), "-movflags", "+faststart", args.out,
         ], stdin=subprocess.PIPE)
 

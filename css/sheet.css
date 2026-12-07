@@ -394,3 +394,8 @@ h1 em { font-style: normal; font-weight: 600; }
   .gauge-read b { font-size: 21px; }
   .plot-head { font-size: 12px; margin-bottom: 4px; }
 }
+
+/* 窄屏时舞台是吸顶的，滚动定位要给它让出位置，免得控件被压在画布底下点不到 */
+@media (max-width: 960px) {
+  .phase-panel, .instr-panel, .chart-panel, .phase-list li, #chart, #plot { scroll-margin-top: 56vh; }
+}
