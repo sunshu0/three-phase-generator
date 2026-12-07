@@ -15,7 +15,12 @@ const ICON = {
   pause: '<svg viewBox="0 0 24 24" class="i-pause"><path d="M8 5v14M16 5v14"/></svg>',
   play: '<svg viewBox="0 0 24 24" class="i-play"><path d="M7 5l12 7-12 7z"/></svg>',
 };
-const speedLabel = (s) => (s === 1 ? '1x' : `1/${s}`);
+const speedLabel = (s) => (s === 1 ? '实时' : `1/${s}`);
+
+/** 单元（相）的显示名：优先用机制给的 names，否则退回“简称 序号”。 */
+const unitName = (inst, i) => (inst.names && inst.names[i]) || (inst.count > 1 ? `${inst.short} ${i + 1}` : inst.short);
+/** 分段按钮、图表行号用的短名：A / B / C。 */
+const unitShort = (inst, i) => (inst.names && inst.names[i] ? inst.names[i].replace(/\s*相$/, '').trim() : String(i + 1));
 
 export function createSheet(mech, { layout: forcedLayout } = {}) {
   const q = new URLSearchParams(location.search);
@@ -76,7 +81,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
   function setPlaying(p) {
     state.playing = p;
     playBtn.classList.toggle('paused', !p);
-    playBtn.setAttribute('aria-label', p ? 'Pause' : 'Play');
+    playBtn.setAttribute('aria-label', p ? '暂停' : '播放');
   }
   setPlaying(state.playing);
   playBtn.addEventListener('click', () => { state.tween = null; setPlaying(!state.playing); });
@@ -118,7 +123,8 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
   function setFocus(i) {
     state.focus = i;
     document.querySelectorAll('#focusSeg button').forEach((x) => x.classList.toggle('on', +x.dataset.c === i));
-    for (const id of ['plotInst', 'chipInst']) { const el = $(id); if (el) el.textContent = i + 1; }
+    const pi = $('plotInst'); if (pi) pi.textContent = unitShort(mech.instances, i);
+    const ci = $('chipInst'); if (ci) ci.textContent = unitName(mech.instances, i);
     shownPhase = -1;
     model.focusChanged?.(i, state);
   }
@@ -137,7 +143,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
   document.querySelectorAll('#slowSeg button').forEach((b) => b.addEventListener('click', () => {
     state.slow = +b.dataset.s;
     document.querySelectorAll('#slowSeg button').forEach((x) => x.classList.toggle('on', x === b));
-    const sv = $('slowVal'); if (sv) sv.textContent = `${speedLabel(state.slow)} speed`;
+    const sv = $('slowVal'); if (sv) sv.textContent = `${speedLabel(state.slow)} 慢放`;
   }));
 
   (mech.actions || []).forEach((a, k) => {
@@ -192,8 +198,8 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     });
     const st = $('statusSpeed');
     if (st) {
-      st.textContent = `Shown at ${speedLabel(state.slow)} speed`;
-      $('statusPlay').textContent = state.tween ? 'stepping' : state.scrubbing ? 'scrubbing' : state.playing ? 'running' : 'paused';
+      st.textContent = `${speedLabel(state.slow)} 慢放`;
+      $('statusPlay').textContent = state.tween ? '步进中' : state.scrubbing ? '拖动中' : state.playing ? '运行中' : '已暂停';
     }
   }
 
@@ -265,7 +271,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       const focus = i === state.focus;
       const off = mech.instances.offset?.[i] ?? 0;
       ctx.fillStyle = focus ? INK_HEX : 'rgba(22,27,38,.5)';
-      ctx.fillText(N > 1 ? `${mech.instances.short.toUpperCase()} ${i + 1}` : mech.instances.short.toUpperCase(), 4, y + rowH / 2);
+      ctx.fillText(unitName(mech.instances, i), 4, y + rowH / 2);
       for (let s = 0; s < P.length; s++) {
         const len = mod((b[(s + 1) % b.length] ?? CYCLE) - b[s], CYCLE) || CYCLE;
         const start = mod(off + b[s], CYCLE);
@@ -465,8 +471,8 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
   if (N > 1 && model.tagAnchor) {
     for (let i = 0; i < N; i++) {
       const el = figure
-        ? h(`<button class="itag" type="button">${esc(mech.instances.short)} ${i + 1}</button>`)
-        : h(`<div class="callout cyltag"><span class="bn">${i + 1}</span></div>`);
+        ? h(`<button class="itag" type="button">${esc(unitName(mech.instances, i))}</button>`)
+        : h(`<div class="callout cyltag"><span class="bn">${esc(unitShort(mech.instances, i))}</span><span class="nm">相</span></div>`);
       el.addEventListener('click', () => setFocus(i));
       stageEl.appendChild(el);
       tags.push(el);
@@ -485,7 +491,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       if (el.dataset.s !== String(s)) {
         el.dataset.s = s;
         el.style.setProperty('--tagc', P[s].color);
-        el.title = `${mech.instances.label} ${i + 1}: ${P[s].name}`;
+        el.title = `${unitName(mech.instances, i)}：${P[s].name}`;
       }
       el.classList.toggle('focus', i === state.focus);
       if (figure) {
@@ -503,7 +509,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
         const [x, y] = toScreen(cv3, W, H);
         const bn = el.firstChild;
         bn.style.borderColor = bn.style.color = P[s].color;
-        el.style.transform = `translate(${(x - 9).toFixed(1)}px, ${(y - 9).toFixed(1)}px)`;
+        el.style.transform = `translate(${(x - el.offsetWidth / 2).toFixed(1)}px, ${(y - 10).toFixed(1)}px)`;
       }
     });
   }
@@ -601,20 +607,20 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
    ========================================================================= */
 function buildDom(mech, figure) {
   const m = mech.meta, P = mech.phases, N = mech.instances.count;
-  const layerBtns = [...(mech.layers || []), { key: 'callouts', label: 'Labels', on: true }, { key: 'orbit', label: 'Orbit', on: false }]
+  const layerBtns = [...(mech.layers || []), { key: 'callouts', label: '标注', on: true }, { key: 'orbit', label: '自动旋转', on: false }]
     .map((l) => `<button class="tog${l.on !== false ? ' on' : ''}" data-layer="${l.key}" aria-pressed="${l.on !== false}">${esc(l.label)}</button>`).join('');
   const speeds = mech.speeds.map((s) => `<button data-s="${s}"${s === (mech.speed ?? mech.speeds[1] ?? mech.speeds[0]) ? ' class="on"' : ''}>${speedLabel(s)}</button>`).join('');
   const focusSeg = N > 1
-    ? `<div class="seg seg-mini" id="focusSeg" role="group" aria-label="Follow ${esc(mech.instances.label.toLowerCase())}">${Array.from({ length: N }, (_, i) => `<button data-c="${i}"${i ? '' : ' class="on"'}>${i + 1}</button>`).join('')}</div>`
+    ? `<div class="seg seg-mini" id="focusSeg" role="group" aria-label="跟踪哪一相">${Array.from({ length: N }, (_, i) => `<button data-c="${i}"${i ? '' : ' class="on"'}>${unitShort(mech.instances, i)}</button>`).join('')}</div>`
     : '';
   const transport = `<div class="transport">
-      <button class="tbtn" id="prevBtn" title="Back one phase" aria-label="Back one phase">${ICON.prev}</button>
-      <button class="tbtn play" id="playBtn" aria-label="Pause">${ICON.pause}${ICON.play}</button>
-      <button class="tbtn" id="nextBtn" title="Forward one phase" aria-label="Forward one phase">${ICON.next}</button>
+      <button class="tbtn" id="prevBtn" title="上一阶段" aria-label="上一阶段">${ICON.prev}</button>
+      <button class="tbtn play" id="playBtn" aria-label="暂停">${ICON.pause}${ICON.play}</button>
+      <button class="tbtn" id="nextBtn" title="下一阶段" aria-label="下一阶段">${ICON.next}</button>
     </div>`;
   const D = mech.driver;
   const actions = (mech.actions || []).map((a, k) => `<button class="act" id="act${k}" type="button">${esc(a.label)}</button>`).join('');
-  const stage = `<div class="stage" id="stage"><canvas id="gl" aria-label="${esc(m.alt || 'Interactive 3D model')}"></canvas><svg class="leaders" id="leaders"></svg><div class="callouts" id="callouts"></div></div>`;
+  const stage = `<div class="stage" id="stage"><canvas id="gl" aria-label="${esc(m.alt || '交互式三维模型')}"></canvas><svg class="leaders" id="leaders"></svg><div class="callouts" id="callouts"></div></div>`;
 
   if (figure) {
     document.body.insertAdjacentHTML('afterbegin', `
@@ -623,18 +629,18 @@ function buildDom(mech, figure) {
       <main class="fig">
         <header class="fig-head">
           <div class="status">
-            <div><b id="statusSpeed">Shown at ${speedLabel(mech.speed ?? mech.speeds[0])} speed</b> &middot; <span id="statusPlay">running</span></div>
-            <div class="chip"><span>${esc(N > 1 ? `${mech.instances.short} ` : '')}</span>${N > 1 ? '<span id="chipInst">1</span> &middot; ' : ''}<b id="chipPhase">${esc(P[0].name)}</b></div>
+            <div><b id="statusSpeed">${speedLabel(mech.speed ?? mech.speeds[0])} 慢放</b> &middot; <span id="statusPlay">运行中</span></div>
+            <div class="chip"><span id="chipInst">${esc(unitName(mech.instances, 0))}</span> &middot; <b id="chipPhase">${esc(P[0].name)}</b></div>
           </div>
-          <div class="fig-title"><h1>${m.title}</h1><div class="toggles" role="group" aria-label="Layers">${layerBtns}</div></div>
+          <div class="fig-title"><h1>${m.title}</h1><div class="toggles" role="group" aria-label="图层">${layerBtns}</div></div>
         </header>
         <footer class="fig-foot">
           ${transport}
-          <div class="seg" id="slowSeg" role="group" aria-label="Speed">${speeds}</div>
+          <div class="seg" id="slowSeg" role="group" aria-label="慢放档位">${speeds}</div>
           <div class="ctrl ctrl-inline"><label for="drive">${esc(D.inputLabel)}</label><input type="range" id="drive" min="0" max="100"><span id="driveVal"></span></div>
           ${actions ? `<div class="acts">${actions}</div>` : ''}
           ${focusSeg}
-          <span class="orbit-hint">Drag to orbit</span>
+          <span class="orbit-hint">拖拽旋转视角</span>
         </footer>
       </main>`);
     return;
@@ -650,7 +656,7 @@ function buildDom(mech, figure) {
     <main class="layout">
       <header class="topbar">
         <div class="fig-tag"><b>${esc(m.fig)}</b><span>${esc(m.caption)}</span></div>
-        <div class="toggles" role="group" aria-label="Layers"><span class="lbl">Show</span>${layerBtns}</div>
+        <div class="toggles" role="group" aria-label="图层"><span class="lbl">图层</span>${layerBtns}</div>
       </header>
       <section class="masthead"><h1>${m.title}</h1><p class="lede">${esc(m.lede)}</p></section>
       <section class="block phase-panel" aria-live="polite">
@@ -666,7 +672,7 @@ function buildDom(mech, figure) {
         <dl class="readout" id="readout"></dl>
       </section>
       <section class="block instr-panel">
-        <div class="block-head"><span class="ph-n">B</span><span>Instruments</span></div>
+        <div class="block-head"><span class="ph-n">B</span><span>仪表</span></div>
         ${mech.gauge ? `<div class="gauge-wrap"><svg class="gauge" id="gauge" viewBox="0 0 200 150"></svg><div class="gauge-read"><b id="gaugeVal"></b><span>${esc(mech.gauge.unit)}</span></div></div>` : ''}
         <div class="ctrl">
           <div class="ctrl-row"><label for="drive">${esc(D.inputLabel)}</label><span id="driveVal"></span></div>
@@ -674,23 +680,23 @@ function buildDom(mech, figure) {
           ${D.inputHint ? `<p class="hint">${esc(D.inputHint)}</p>` : ''}
         </div>
         <div class="ctrl">
-          <div class="ctrl-row"><label>Slow motion</label><span id="slowVal">${speedLabel(mech.speed ?? mech.speeds[0])} speed</span></div>
+          <div class="ctrl-row"><label>慢放档位</label><span id="slowVal">${speedLabel(mech.speed ?? mech.speeds[0])} 慢放</span></div>
           <div class="seg seg-wide" id="slowSeg">${speeds}</div>
         </div>
-        ${mech.plot ? `<div class="plot-box"><div class="plot-head"><span>${esc(mech.plot.label)}</span>${N > 1 ? `<span class="plot-sub">${esc(mech.instances.short.toLowerCase())} <b id="plotInst">1</b></span>` : ''}</div><canvas id="plot" width="560" height="300"></canvas></div>` : ''}
+        ${mech.plot ? `<div class="plot-box"><div class="plot-head"><span>${esc(mech.plot.label)}</span>${N > 1 ? `<span class="plot-sub">${esc(mech.instances.label)} <b id="plotInst">A</b></span>` : ''}</div><canvas id="plot" width="560" height="300"></canvas></div>` : ''}
         ${actions ? transport.replace('</div>', `<span class="acts">${actions}</span></div>`) : transport}
-        <div class="title-block" aria-label="Drawing information">
-          <div class="tb-main"><span>Title</span><b>${esc(m.titleBlock.title)}</b></div>
+        <div class="title-block" aria-label="图签">
+          <div class="tb-main"><span>标题</span><b>${esc(m.titleBlock.title)}</b></div>
           <div class="tb-grid">
-            <div><span>Dwg no.</span><b>${esc(m.titleBlock.dwg)}</b></div>
-            <div><span>Scale</span><b>${esc(m.titleBlock.scale || 'NTS')}</b></div>
-            <div><span>Sheet</span><b>1 / 1</b></div>
+            <div><span>图号</span><b>${esc(m.titleBlock.dwg)}</b></div>
+            <div><span>比例</span><b>${esc(m.titleBlock.scale || 'NTS')}</b></div>
+            <div><span>张数</span><b>1 / 1</b></div>
           </div>
         </div>
       </section>
       <section class="block chart-panel" style="--rows:${N}">
-        <div class="block-head"><span class="ph-n">C</span><span>${esc(mech.chart?.label || 'Cycle chart')}</span>
-          <ul class="key" aria-label="Key">${P.map((p) => `<li><i style="background:${p.color}"></i>${esc(p.key || p.name)}</li>`).join('')}</ul>
+        <div class="block-head"><span class="ph-n">C</span><span>${esc(mech.chart?.label || '三相周期图')}</span>
+          <ul class="key" aria-label="图例">${P.map((p) => `<li><i style="background:${p.color}"></i>${esc(p.key || p.name)}</li>`).join('')}</ul>
         </div>
         <canvas id="chart"></canvas>
         ${mech.chart?.note ? `<p class="chart-note">${esc(mech.chart.note)}</p>` : ''}

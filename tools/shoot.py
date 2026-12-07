@@ -17,7 +17,7 @@ ap.add_argument("--h", type=int, default=900)
 ap.add_argument("--js", default="")
 ap.add_argument("--wait", type=float, default=3.0)
 ap.add_argument("--scale", type=float, default=1.0)
-ap.add_argument("--browser", choices=["webkit", "chromium"], default="webkit")
+ap.add_argument("--browser", choices=["webkit", "chromium"], default="chromium")
 a = ap.parse_args()
 
 with sync_playwright() as p:

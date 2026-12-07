@@ -12,9 +12,9 @@
   --pw: #e5482f;
   --ex: #7b8494;
   --sheet-pad: 30px;
-  --sans: "Geist", "Helvetica Neue", system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
-  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  --serif: "Noto Serif SC", "SimSun", "STSong", "Songti SC", "Noto Serif CJK SC", serif;
 }
 
 * { box-sizing: border-box; }
@@ -278,8 +278,8 @@ input[type=range]:focus-visible { outline: 2px solid var(--in); outline-offset: 
 .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .transport .acts { margin-left: 6px; }
 .act {
-  background: transparent; border: 1px solid var(--ink); padding: 6px 10px; cursor: pointer;
-  font: 500 12px/1 var(--mono); color: var(--ink);
+  background: transparent; border: 1px solid var(--ink); padding: 6px 7px; cursor: pointer;
+  font: 500 11.5px/1 var(--mono); color: var(--ink); white-space: nowrap;
 }
 .act:hover { background: rgba(22, 27, 38, .06); }
 .act:focus-visible, .itag:focus-visible { outline: 2px solid var(--in); outline-offset: 2px; }
@@ -347,4 +347,50 @@ body[data-layout="figure"] .stage { position: fixed; inset: 0; height: auto; z-i
   .fig-foot { gap: 8px 10px; }
   .ctrl-inline input { width: 110px; }
   .orbit-hint { display: none; }
+}
+
+/* =====================================================================
+   中文排印：仿宋/宋体字面更宽、行高更紧，这里统一放宽并收窄字号层级。
+   ===================================================================== */
+body { font-feature-settings: "kern" 1; }
+h1 { font-size: 31px; line-height: 1.24; letter-spacing: 0; margin: 2px 0 10px; }
+h1 em { font-style: normal; font-weight: 600; }
+.lede { font-size: 13.5px; line-height: 1.7; }
+.phase-name { font-size: 25px; line-height: 1.2; }
+.phase-nick { font-style: normal; }
+.phase-text { line-height: 1.75; }
+.phase-list li { letter-spacing: .02em; }
+.readout dt { font-size: 12px; }
+.callout { font-size: 12px; }
+.callout .nm { letter-spacing: .01em; }
+.block-head { letter-spacing: .06em; }
+.fig-title h1 { font-size: 26px; line-height: 1.28; }
+.title-block b { letter-spacing: .02em; }
+
+@media (max-height: 820px) and (min-width: 961px) {
+  h1 { font-size: 28px; }
+  .phase-name { font-size: 23px; }
+  .lede { font-size: 12.5px; line-height: 1.62; }
+}
+@media (max-width: 960px) {
+  h1 { font-size: 30px; }
+  .phase-name { font-size: 24px; }
+}
+@media (max-width: 760px) {
+  .fig-title h1 { font-size: 20px; }
+  .callout { font-size: 11px; }
+}
+
+/* 矮屏（1280x720 一类）：右栏要一路排到图签，不能再往下溢 */
+@media (max-height: 820px) and (min-width: 961px) {
+  .gauge-wrap { max-width: 136px; }
+  #plot { aspect-ratio: 560 / 232; }
+  .tbtn { width: 34px; height: 34px; }
+  .tbtn.play { width: 42px; height: 42px; }
+  .tbtn svg { width: 15px; height: 15px; }
+  .act { font-size: 11px; padding: 5px 6px; }
+  .transport { margin: 8px 0 10px; }
+  .tb-main b { font-size: 16px; }
+  .gauge-read b { font-size: 21px; }
+  .plot-head { font-size: 12px; margin-bottom: 4px; }
 }

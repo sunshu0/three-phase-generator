@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inkworks</title>
-<meta name="description" content="An interactive 3D drafting sheet: a mechanism you can slow down, step, scrub and orbit.">
+<title>三相交流同步发电机：它是怎么发电的</title>
+<meta name="description" content="一张会动的工程图纸：三相交流同步发电机的三维剖视图，可以慢放、单步、拖动和旋转视角。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/sheet.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
 </head>
-<!-- data-mechanism: a file in js/mechanisms/ (override with ?m=). data-layout: sheet | figure (override with ?layout=). -->
+<!-- data-mechanism: js/mechanisms/ 里的文件名（可用 ?m= 覆盖）。data-layout: sheet | figure（可用 ?layout= 覆盖）。 -->
 <body data-mechanism="generator" data-layout="sheet">
-  <noscript><p class="nojs">This drawing needs JavaScript to run the 3D model.</p></noscript>
+  <noscript><p class="nojs">这张图纸需要开启 JavaScript 才能运行三维模型。</p></noscript>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

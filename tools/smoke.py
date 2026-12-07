@@ -12,7 +12,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--url", default="http://localhost:9081/")
 ap.add_argument("--layouts", default="sheet,figure")
 ap.add_argument("--sizes", default="1440x900,1280x720,390x844")
-ap.add_argument("--browser", choices=["webkit", "chromium"], default="webkit", help="chromium uses SwiftShader WebGL (CI)")
+ap.add_argument("--browser", choices=["webkit", "chromium"], default="chromium", help="chromium uses SwiftShader WebGL (CI)")
 a = ap.parse_args()
 
 S = "window.__sheet.state"
